@@ -1,0 +1,16 @@
+services:
+  upstream:
+    image: hashicorp/http-echo:1.0
+    command: ["-text={\"ok\":true,\"service\":\"upstream\"}", "-listen=:8080"]
+
+  proxy:
+    build: .
+    environment:
+      LISTEN_ADDR: ":8090"
+      UPSTREAM_URL: http://upstream:8080
+      RATE_PER_SEC: "2"
+      BURST: "5"
+    ports:
+      - "8090:8090"
+    depends_on:
+      - upstream
